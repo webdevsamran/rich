@@ -580,6 +580,16 @@ def test_save_text() -> None:
         console.save_text(export_path)
         with open(export_path, "rt") as text_file:
             assert text_file.read() == "foo\n"
+        assert console.export_text() == ""
+
+
+def test_save_text_error_preserves_buffer() -> None:
+    console = Console(record=True, width=100)
+    console.print("foo")
+    invalid_path = os.path.join("non_existent_dir_12345", "sub", "rich.txt")
+    with pytest.raises(OSError):
+        console.save_text(invalid_path)
+    assert console.export_text() == "foo\n"
 
 
 def test_save_html() -> None:
@@ -593,6 +603,25 @@ def test_save_html() -> None:
             html = html_file.read()
             print(repr(html))
             assert html == expected
+        assert console.export_html() != expected  # Buffer was cleared
+
+
+def test_save_html_error_preserves_buffer() -> None:
+    console = Console(record=True, width=100)
+    console.print("foo")
+    invalid_path = os.path.join("non_existent_dir_12345", "sub", "rich.html")
+    with pytest.raises(OSError):
+        console.save_html(invalid_path)
+    assert "foo" in console.export_html()
+
+
+def test_save_svg_error_preserves_buffer() -> None:
+    console = Console(record=True, width=100)
+    console.print("foo")
+    invalid_path = os.path.join("non_existent_dir_12345", "sub", "rich.svg")
+    with pytest.raises(OSError):
+        console.save_svg(invalid_path)
+    assert "foo" in console.export_svg()
 
 
 def test_no_wrap() -> None:
