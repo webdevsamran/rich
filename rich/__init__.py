@@ -15,8 +15,10 @@ _console: Optional["Console"] = None
 
 try:
     _IMPORT_CWD = os.path.abspath(os.getcwd())
-except FileNotFoundError:
-    # Can happen if the cwd has been deleted
+except (FileNotFoundError, PermissionError):
+    # FileNotFoundError: the cwd has been deleted
+    # PermissionError: the process lacks permission to read the cwd
+    #   (e.g. certain Docker environments or privilege-dropping scenarios)
     _IMPORT_CWD = ""
 
 
